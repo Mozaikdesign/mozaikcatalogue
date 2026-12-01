@@ -235,7 +235,7 @@ const norm = s => (s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0
 const MONTHS = ["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK"], MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const NOW = (d => d.getFullYear() * 12 + d.getMonth())(new Date()); // current month; dated items show "geliyor" until their month is over
 const arrival = p => { for (const r of (p.r || [])){ const u = String(r).toLocaleUpperCase("tr").trim(); const y = u.match(/^(20\d\d)$/); if (y){ if (+y[1] * 12 + 11 >= NOW) return +y[1] * 12 + 0.5; continue; } const m = u.match(/^(OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK)\s+(20\d\d)$/); if (m){ const k = +m[2] * 12 + MONTHS.indexOf(m[1]); if (k >= NOW) return k; } } return 0; };
-const monthLbl = k => { if (k % 1) return String(Math.floor(k / 12)); const y = Math.floor(k / 12), m = k % 12; return lang === "tr" ? `${MONTHS[m].charAt(0)}${MONTHS[m].slice(1).toLocaleLowerCase("tr")} ${y}` : `${MONTHS_EN[m]} ${y}`; };
+const monthLbl = k => { if (k % 1) return lang === "tr" ? `${Math.floor(k / 12)}'de` : `${Math.floor(k / 12)}`; const y = Math.floor(k / 12), m = k % 12; return lang === "tr" ? `${MONTHS[m].charAt(0)}${MONTHS[m].slice(1).toLocaleLowerCase("tr")} ${y}` : `${MONTHS_EN[m]} ${y}`; };
 let status = "";
 let lang = localStorage.getItem("mz-lang") || "tr", cat = "sofas", brand = "", query = "", list = [], cur = -1, BRANDS_OPEN = false;
 const visible = () => {
