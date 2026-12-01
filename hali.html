@@ -167,6 +167,11 @@ footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   .cats button[aria-current="true"] small{color:var(--bg)!important;opacity:.7}
   .filters .chip{flex:0 0 auto}
 }
+.grps{display:flex;justify-content:center;gap:28px;border-bottom:1px solid var(--line);margin:0 0 14px}
+.grps button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 2px;font:600 .8rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.grps button small{font-size:.66rem;margin-left:6px;font-weight:500}
+.grps button[aria-current="true"]{color:var(--ink);border-bottom-color:#be202e}
+@media (max-width:640px){.grps{gap:20px;justify-content:flex-start}.grps button{font-size:.72rem;letter-spacing:.1em}}
 </style>
 </head>
 <body>
@@ -183,6 +188,7 @@ footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   <div class="searchrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input id="q" type="search" autocomplete="off"><button class="qx" id="qx" hidden aria-label="Clear">×</button></div>
   <div class="brands" id="brands" role="group" aria-label="Brand"></div>
   <section class="intro"><div class="eyebrow" data-t="eyebrow">Halı · Depo stoğu</div><h1 id="title">İç mekân halıları</h1><p data-t="intro">Depoda hazır bulunan halılar. Ölçü, renk ve adet bilgisiyle.</p></section>
+  <nav class="grps" id="grps" aria-label="Stock"></nav>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
   <div class="tools"><div class="sel"><select id="stsel" aria-label="Status"></select></div><span class="count" id="count"></span></div>
   <div class="grid" id="grid"></div>
@@ -216,9 +222,11 @@ const DATA = [{"i":"h2","c":"indoor","b":"Cassina","n":"Tenere Carpet – Polych
 const CATS = ["indoor","outdoor","closed-indoor","closed-outdoor"];
 const T = {
  tr:{search:"Ara",tab_cat:"Katalog",tab_light:"Aydınlatma",tab_rug:"Halı",eyebrow:"Halı · Depo stoğu",intro:"Depoda hazır bulunan halılar. Ölçü, renk ve adet bilgisiyle.",h_dims:"Ölçüler",h_qty:"Stok",h_fin:"Renk",h_mat:"Detaylar",h_note:"Kodlar & notlar",ask:"WhatsApp ile sor",next:"Sonraki parça →",zoom:"Yakınlaştır",share:"Linki kopyala",copied:"Kopyalandı",all:"Tüm markalar",brandsTab:"Markalar",pieces:"halı",pcs:"adet",photos:"fotoğraf",ph:"Ürün, marka veya tasarımcı ara",none:"Sonuç bulunamadı",results:"Arama sonuçları",st_all:"Tüm durumlar",st_now:"Showroom'da hazır",st_soon:"geliyor",
-  cats:{indoor:"Açık halılar · iç mekân",outdoor:"Açık halılar · dış mekân","closed-indoor":"Kapalı halılar · iç mekân","closed-outdoor":"Kapalı halılar · dış mekân"}},
+  cats:{indoor:"Açık halılar · iç mekân",outdoor:"Açık halılar · dış mekân","closed-indoor":"Kapalı halılar · iç mekân","closed-outdoor":"Kapalı halılar · dış mekân"},
+  grp:{open:"Açık halılar",closed:"Kapalı halılar"},sub:{indoor:"İç mekân",outdoor:"Dış mekân"}},
  en:{search:"Search",tab_cat:"Catalogue",tab_light:"Lighting",tab_rug:"Carpets",eyebrow:"Carpets · Warehouse stock",intro:"Carpets available from the warehouse, with dimensions, colours and quantities.",h_dims:"Dimensions",h_qty:"In stock",h_fin:"Colour",h_mat:"Details",h_note:"Codes & notes",ask:"Ask on WhatsApp",next:"Next piece →",zoom:"Zoom",share:"Copy link",copied:"Copied",all:"All brands",brandsTab:"Brands",pieces:"carpets",pcs:"pcs",photos:"photos",ph:"Search product, brand or designer",none:"No results",results:"Search results",st_all:"All availability",st_now:"In the showroom now",st_soon:"arriving",
-  cats:{indoor:"Open carpets · indoor",outdoor:"Open carpets · outdoor","closed-indoor":"Closed carpets · indoor","closed-outdoor":"Closed carpets · outdoor"}}
+  cats:{indoor:"Open carpets · indoor",outdoor:"Open carpets · outdoor","closed-indoor":"Closed carpets · indoor","closed-outdoor":"Closed carpets · outdoor"},
+  grp:{open:"Open carpets",closed:"Closed carpets"},sub:{indoor:"Indoor",outdoor:"Outdoor"}}
 };
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
@@ -232,12 +240,21 @@ const visible = () => {
   if (query){ const q = norm(query).split(/\s+/); return DATA.filter(p => { const h = norm([p.b,p.n,p.d,T[lang].cats[p.c]].join(" ")); return q.every(w => h.includes(w)); }); }
   return DATA.filter(p => p.c === cat && (!brand || p.b === brand) && (!status || (status === "now" ? !arrival(p) : String(arrival(p)) === status)));
 };
+const GROUPS = {open:["indoor","outdoor"], closed:["closed-indoor","closed-outdoor"]};
+const grpOf = c => c.startsWith("closed") ? "closed" : "open";
+const subOf = c => c.replace("closed-","");
 function renderCats(){
+  const gw = $("grps"); gw.innerHTML = ""; gw.hidden = !!query;
+  Object.entries(GROUPS).forEach(([g, cs]) => { const n = DATA.filter(p => cs.includes(p.c) && (!brand || p.b === brand)).length; if (!n) return;
+    const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${T[lang].grp[g]}<small>${n}</small>`;
+    b.setAttribute("aria-current", !query && grpOf(cat) === g ? "true" : "false");
+    b.onclick = () => { cat = cs.find(c => DATA.some(p => p.c === c && (!brand || p.b === brand))) || cs[0]; status = ""; query = ""; $("q").value = ""; $("qx").hidden = true; location.hash = cat; render(); };
+    gw.append(b); });
   const el = $("cats"); el.innerHTML = "";
-  CATS.forEach(c => { const n = DATA.filter(p => p.c === c && (!brand || p.b === brand)).length; if (!n) return;
-    const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${T[lang].cats[c]}<small>${n}</small>`;
+  GROUPS[grpOf(cat)].forEach(c => { const n = DATA.filter(p => p.c === c && (!brand || p.b === brand)).length; if (!n) return;
+    const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${T[lang].sub[subOf(c)]}<small>${n}</small>`;
     b.setAttribute("aria-current", !query && c === cat ? "true" : "false");
-    b.onclick = () => { cat = c; status = ""; query = ""; $("q").value = ""; $("qx").hidden = true; location.hash = c; render(); window.scrollTo({top:0}); };
+    b.onclick = () => { cat = c; status = ""; query = ""; $("q").value = ""; $("qx").hidden = true; location.hash = c; render(); };
     el.append(b); });
 }
 function renderBrands(){
@@ -288,7 +305,7 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(el => { const v = T[lang][el.dataset.t]; if (v) el.textContent = v; });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("q").placeholder = T[lang].ph;
-  $("title").textContent = query ? T[lang].results : T[lang].cats[cat];
+  $("title").textContent = query ? T[lang].results : T[lang].grp[grpOf(cat)];
   renderCats(); renderBrands(); renderStatus(); renderGrid();
 }
 let pics = [], pi = 0, lbList = null, lbi = 0;
