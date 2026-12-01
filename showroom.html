@@ -233,7 +233,7 @@ const T = {
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
 const MONTHS = ["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK"], MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const NOW = 2026 * 12 + 9;
+const NOW = (d => d.getFullYear() * 12 + d.getMonth())(new Date()); // current month, so dated items flip from "geliyor" automatically
 const arrival = p => { for (const r of (p.r || [])){ const m = String(r).toLocaleUpperCase("tr").match(/^(OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK)\s+(20\d\d)$/); if (m){ const k = +m[2] * 12 + MONTHS.indexOf(m[1]); if (k > NOW) return k; } } return 0; };
 const monthLbl = k => { const y = Math.floor(k / 12), m = k % 12; return lang === "tr" ? `${MONTHS[m].charAt(0)}${MONTHS[m].slice(1).toLocaleLowerCase("tr")} ${y}` : `${MONTHS_EN[m]} ${y}`; };
 let status = "";
