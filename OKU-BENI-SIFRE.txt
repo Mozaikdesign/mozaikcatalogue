@@ -1,0 +1,31 @@
+DIKKAT - BU SITE SIFRE KORUMALIDIR
+
+index.html, showroom.html, hali.html ve aydinlatma.html dosyalari AES-GCM ile sifrelenmistir.
+Bu dosyalarin icinde sifre ekrani ve sifrelenmis icerik vardir.
+
+YENI BIR KATALOG GUNCELLEMESI YUKLERKEN:
+Bu dort dosyanin duz (sifresiz) surumunu dogrudan yuklemeyin.
+Yuklerseniz sifre korumasi SESSIZCE kaybolur ve katalog herkese acik hale gelir.
+Bu 27 Kasim 2026'da oldu; katalog 8 Aralik'a kadar 11 gun sifresiz kaldi.
+
+DOGRU SIRA:
+1. Guncel duz HTML sayfalari hazirlayin
+2. Sayfalari ayni sema ile yeniden sifreleyin
+3. Sadece sifrelenmis dosyalari yukleyin
+
+SIFRELEME AYARLARI:
+- Algoritma: PBKDF2-HMAC-SHA256 -> AES-GCM 256
+- Iterations: 600000
+- Salt (tum sayfalarda ayni): hW7fS3JqyEWiNGOE7YNbBg==
+- Her dosya icin YENI bir IV uretilmeli
+- Salt tum sayfalarda ayni olmali, yoksa "Bu cihazda hatirla" diger sekmelerde calismaz
+- Sifre: ekipten ogrenin, bu dosyaya yazilmaz
+
+GOOGLE ANALYTICS:
+- Olcum kimligi: G-CF4VK1D089
+- Etiket sifre ekranindadir; kilidi acan kisiler olculur
+- Olaylar: catalogue_unlock, catalogue_unlock_failed
+
+YUKLEDIKTEN SONRA KONTROL:
+Sayfayi acin. Sifre ekrani cikmali.
+Cikmiyorsa koruma kaybolmustur - hemen yeniden sifreleyin.
