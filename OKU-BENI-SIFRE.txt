@@ -1,10 +1,10 @@
 DIKKAT - BU SITE SIFRE KORUMALIDIR
 
-index.html, showroom.html, hali.html ve aydinlatma.html dosyalari AES-GCM ile sifrelenmistir.
+index.html, showroom.html, hali.html, aydinlatma.html ve projeler.html dosyalari AES-GCM ile sifrelenmistir.
 Bu dosyalarin icinde sifre ekrani ve sifrelenmis icerik vardir.
 
 YENI BIR KATALOG GUNCELLEMESI YUKLERKEN:
-Bu dort dosyanin duz (sifresiz) surumunu dogrudan yuklemeyin.
+Bu bes dosyanin duz (sifresiz) surumunu dogrudan yuklemeyin.
 Yuklerseniz sifre korumasi SESSIZCE kaybolur ve katalog herkese acik hale gelir.
 Bu 27 Kasim 2026'da oldu; katalog 8 Aralik'a kadar 11 gun sifresiz kaldi.
 
